@@ -1,16 +1,711 @@
+
 ---
+import AppLayout from "../layouts/AppLayout.astro";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Activity,
+  ShieldAlert,
+  ScanSearch,
+  FileSearch,
+  Bug,
+  Crosshair,
+  Code2,
+  ShieldCheck,
+  Clock3,
+  CircleCheck,
+  AlertTriangle,
+  Terminal,
+  Plus,
+} from "lucide-astro";
+
+const metrics = [
+  {
+    label: "Total Analyses",
+    value: "128",
+    change: "+12 this week",
+    icon: ScanSearch,
+    color: "text-[#c49aff]",
+  },
+  {
+    label: "Findings Detected",
+    value: "34",
+    change: "Across all modules",
+    icon: ShieldAlert,
+    color: "text-amber-400",
+  },
+  {
+    label: "Critical Findings",
+    value: "05",
+    change: "Requires investigation",
+    icon: AlertTriangle,
+    color: "text-rose-400",
+  },
+  {
+    label: "Analysis Modules",
+    value: "06",
+    change: "Available modules",
+    icon: Activity,
+    color: "text-emerald-400",
+  },
+];
+
+const analyses = [
+  {
+    name: "Apache Access Log",
+    type: "Log Analysis",
+    date: "Nov 14, 2026 · 20:42",
+    findings: 8,
+    severity: "High",
+    status: "Completed",
+  },
+  {
+    name: "Suspicious PowerShell",
+    type: "Script Analysis",
+    date: "Nov 14, 2026 · 19:18",
+    findings: 3,
+    severity: "Critical",
+    status: "Completed",
+  },
+  {
+    name: "CVE-2026-109618",
+    type: "CVE Analysis",
+    date: "Nov 14, 2026 · 17:55",
+    findings: 2,
+    severity: "Critical",
+    status: "Completed",
+  },
+  {
+    name: "Windows Event Logs",
+    type: "Log Analysis",
+    date: "Nov 13, 2026 · 16:30",
+    findings: 4,
+    severity: "Medium",
+    status: "Completed",
+  },
+];
+
+const quickTools = [
+  {
+    name: "Log Analyzer",
+    description: "Investigate system and application logs.",
+    icon: FileSearch,
+    href: "/log-analyzer/",
+  },
+  {
+    name: "Rule Analyzer",
+    description: "Inspect YARA and Sigma detection rules.",
+    icon: ShieldCheck,
+    href: "/rule-analyzer/",
+  },
+  {
+    name: "IOC Analyzer",
+    description: "Examine IPs, domains and file hashes.",
+    icon: Crosshair,
+    href: "/ioc-analyzer/",
+  },
+  {
+    name: "CVE Analyzer",
+    description: "Explore vulnerabilities and CVSS scores.",
+    icon: Bug,
+    href: "/cve-analyzer/",
+  },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<AppLayout title="Dashboard">
+
+  <div class="max-w-[1600px] mx-auto space-y-6">
+
+    <!-- Welcome -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="w-2 h-2 rounded-full bg-[#b78bea]"></span>
+          <span class="text-[10px] tracking-[2px] text-[#b78bea] uppercase">
+            Security Analysis Workspace
+          </span>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white tracking-tight">
+          Analysis Overview
+        </h2>
+
+        <p class="text-xs text-[#85849a] mt-2">
+          Monitor your security investigations and analysis activities.
+        </p>
+      </div>
+
+      <a
+        href="/analyzer"
+        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#8954c7] hover:bg-[#9a65d9] text-white text-xs font-semibold transition-colors shadow-lg shadow-purple-950/20"
+      >
+        <Plus size={16} />
+        New Analysis
+      </a>
+    </section>
+
+    <!-- Metrics -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {metrics.map((metric) => {
+        const Icon = metric.icon;
+
+        return (
+          <div class="bg-[#11121b] border border-[#282638] rounded-xl p-5 hover:border-[#59416f] transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-[#9290a3]">
+                {metric.label}
+              </span>
+
+              <div class="w-9 h-9 rounded-lg bg-[#211a2d] flex items-center justify-center">
+                <Icon size={17} class={metric.color} />
+              </div>
+            </div>
+
+           <div
+                 data-metric={metric.label}
+                  class="text-[28px] font-semibold text-white mt-3 tracking-tight">
+               {metric.value}
+           </div>
+
+            <div class="text-[10px] text-[#77758b] mt-2">
+              {metric.change}
+            </div>
+          </div>
+        );
+      })}
+    </section>
+
+    <!-- Main analytics -->
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+
+      <!-- Activity chart -->
+      <div class="xl:col-span-2 bg-[#11121b] border border-[#282638] rounded-xl p-5">
+
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 class="text-sm font-semibold text-white">
+              Analysis Activity
+            </h3>
+            <p class="text-[10px] text-[#77758b] mt-1">
+              Analysis volume over the last 7 days
+            </p>
+          </div>
+
+          <span class="text-[10px] border border-[#353044] rounded-md px-2.5 py-1.5 text-[#aaa5b8]">
+            Last 7 days
+          </span>
+        </div>
+
+        <div class="flex items-end justify-between gap-3 h-[170px] px-2">
+
+          {[
+            { day: "MON", value: 38 },
+            { day: "TUE", value: 65 },
+            { day: "WED", value: 48 },
+            { day: "THU", value: 85 },
+            { day: "FRI", value: 57 },
+            { day: "SAT", value: 95 },
+            { day: "SUN", value: 72 },
+          ].map((item, index) => (
+            <div class="flex-1 h-full flex flex-col justify-end items-center gap-3">
+              <div class="w-full flex items-end justify-center h-full">
+                <div
+                  class:list={[
+                    "w-full max-w-[38px] rounded-t-md transition-all hover:opacity-80",
+                    index === 5
+                      ? "bg-gradient-to-t from-[#7041a7] to-[#c49aff]"
+                      : "bg-gradient-to-t from-[#39254e] to-[#8954c7]",
+                  ]}
+                  style={`height: ${item.value}%`}
+                  title={`${item.value} analyses`}
+                ></div>
+              </div>
+
+              <span class="text-[9px] tracking-wider text-[#77758b]">
+                {item.day}
+              </span>
+            </div>
+          ))}
+
+        </div>
+
+        <div class="border-t border-[#282638] mt-5 pt-4 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#a56cdb]"></span>
+            <span class="text-[10px] text-[#85849a]">
+              Completed analyses
+            </span>
+          </div>
+
+          <span class="text-xs text-[#c49aff] font-medium">
+            42 total
+          </span>
+        </div>
+      </div>
+
+      
+<!-- Severity -->
+<div class="bg-[#11121b] border border-[#282638] rounded-xl p-5">
+
+  <h3 class="text-sm font-semibold text-white">
+    Finding Severity
+  </h3>
+
+  <p class="text-[10px] text-[#77758b] mt-1">
+    Distribution of detected findings
+  </p>
+
+  <div class="flex items-center justify-center py-7">
+    <div
+      id="severity-chart"
+      class="relative w-36 h-36 rounded-full flex items-center justify-center"
+      style="background: conic-gradient(#ef5268 0% 15%, #e99b49 15% 40%, #c49aff 40% 72%, #529eaa 72% 100%);"
+    >
+      <div class="w-[112px] h-[112px] rounded-full bg-[#11121b] flex flex-col items-center justify-center">
+        <span id="severity-total" class="text-3xl font-semibold text-white">34</span>
+        <span class="text-[9px] text-[#85849a] mt-1">
+          TOTAL FINDINGS
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    {[
+      { name: "Critical", count: 5, color: "bg-[#ef5268]" },
+      { name: "High", count: 9, color: "bg-[#e99b49]" },
+      { name: "Medium", count: 11, color: "bg-[#c49aff]" },
+      { name: "Low", count: 9, color: "bg-[#529eaa]" },
+    ].map((item) => (
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class={`w-2 h-2 rounded-full ${item.color}`}></span>
+          <span class="text-[11px] text-[#aaa5b8]">
+            {item.name}
+          </span>
+        </div>
+
+        <span
+          data-severity={item.name}
+          class="text-xs font-medium text-white"
+        >
+          {item.count}
+        </span>
+      </div>
+    ))}
+  </div>
+
+</div>
+</section>
+
+    <!-- Recent analyses -->
+    <section class="bg-[#11121b] border border-[#282638] rounded-xl overflow-hidden">
+
+      <div class="p-5 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-white">
+            Recent Analyses
+          </h3>
+          <p class="text-[10px] text-[#77758b] mt-1">
+            Your latest security investigations
+          </p>
+        </div>
+
+        <a
+          href="/history/"
+          class="flex items-center gap-1 text-[10px] text-[#c49aff] hover:text-white transition-colors"
+        >
+          View all <ArrowRight size={13} />
+        </a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left min-w-[650px]">
+          <thead>
+            <tr class="border-y border-[#282638] bg-[#0e0f17] text-[9px] tracking-wider text-[#77758b]">
+              <th class="px-5 py-3 font-medium">ANALYSIS NAME</th>
+              <th class="px-5 py-3 font-medium">TYPE</th>
+              <th class="px-5 py-3 font-medium">DATE</th>
+              <th class="px-5 py-3 font-medium">FINDINGS</th>
+              <th class="px-5 py-3 font-medium">SEVERITY</th>
+              <th class="px-5 py-3 font-medium">STATUS</th>
+            </tr>
+          </thead>
+
+          <tbody id="recent-analyses">
+            {analyses.map((item) => (
+              <tr class="border-b border-[#242331] last:border-0 hover:bg-[#171621] transition-colors">
+                <td class="px-5 py-4 text-xs text-white font-medium">
+                  {item.name}
+                </td>
+
+                <td class="px-5 py-4 text-[11px] text-[#aaa5b8]">
+                  {item.type}
+                </td>
+
+                <td class="px-5 py-4 text-[10px] text-[#85849a]">
+                  {item.date}
+                </td>
+
+                <td class="px-5 py-4 text-xs text-white">
+                  {item.findings}
+                </td>
+
+                <td class="px-5 py-4">
+                  <span class:list={[
+                    "text-[9px] px-2 py-1 rounded border",
+                    item.severity === "Critical"
+                      ? "text-rose-300 bg-rose-950/30 border-rose-900/50"
+                      : item.severity === "High"
+                      ? "text-orange-300 bg-orange-950/30 border-orange-900/50"
+                      : "text-purple-300 bg-purple-950/30 border-purple-900/50",
+                  ]}>
+                    {item.severity}
+                  </span>
+                </td>
+
+                <td class="px-5 py-4">
+                  <span class="inline-flex items-center gap-1.5 text-[10px] text-emerald-400">
+                    <CircleCheck size={12} />
+                    {item.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Quick tools -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-sm font-semibold text-white">
+            Quick Analysis
+          </h3>
+          <p class="text-[10px] text-[#77758b] mt-1">
+            Start a new investigation
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {quickTools.map((tool) => {
+          const Icon = tool.icon;
+
+          return (
+            <a
+              href={tool.href}
+              class="group bg-[#11121b] border border-[#282638] rounded-xl p-4 hover:border-[#8954c7] hover:bg-[#171420] transition-all"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-9 h-9 rounded-lg bg-[#261d34] flex items-center justify-center text-[#c49aff]">
+                  <Icon size={18} />
+                </div>
+
+                <ArrowUpRight
+                  size={15}
+                  class="text-[#77758b] group-hover:text-[#c49aff] transition-colors"
+                />
+              </div>
+
+              <h4 class="text-xs font-semibold text-white">
+                {tool.name}
+              </h4>
+
+              <p class="text-[10px] text-[#85849a] mt-2 leading-relaxed">
+                {tool.description}
+              </p>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#282638] pt-4 pb-2 flex flex-col sm:flex-row justify-between gap-2 text-[9px] text-[#686679]">
+      <span>SALTIK ANALYZER · SECURITY ANALYSIS WORKBENCH</span>
+      <span>DEMO ENVIRONMENT · v0.1.0</span>
+    </footer>
+
+  </div>
+</AppLayout>
+
+<script>
+  type AnalysisRecord = {
+    id: string;
+    title: string;
+    module: string;
+    severity: string;
+    findings: number;
+    date: string;
+    duration?: string;
+    description?: string;
+    evidence?: string[];
+  };
+
+  const STORAGE_KEY = "saltik-analyzer-history";
+
+  const metricElements = document.querySelectorAll<HTMLElement>(
+    "[data-metric]"
+  );
+
+  const recentContainer = document.querySelector<HTMLElement>(
+    "#recent-analyses"
+  );
+
+  const severityChart = document.querySelector<HTMLElement>(
+    "#severity-chart"
+  );
+
+  const severityTotal = document.querySelector<HTMLElement>(
+    "#severity-total"
+  );
+
+  const severityElements = document.querySelectorAll<HTMLElement>(
+    "[data-severity]"
+  );
+
+  function escapeHTML(value: unknown): string {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => {
+      const entities: Record<string, string> = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      };
+
+      return entities[char];
+    });
+  }
+
+  function getRecords(): AnalysisRecord[] {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+
+      if (!stored) return [];
+
+      const parsed = JSON.parse(stored);
+
+      if (!Array.isArray(parsed)) return [];
+
+      return parsed.filter((record): record is AnalysisRecord => {
+        return (
+          record &&
+          typeof record.title === "string" &&
+          typeof record.module === "string" &&
+          typeof record.severity === "string"
+        );
+      });
+    } catch (error) {
+      console.error("Unable to load analysis history:", error);
+      return [];
+    }
+  }
+
+  function getSeverity(record: AnalysisRecord): string {
+    return record.severity.toUpperCase();
+  }
+
+  function getFindingCount(record: AnalysisRecord): number {
+    const count = Number(record.findings);
+    return Number.isFinite(count) ? Math.max(0, count) : 0;
+  }
+
+  function formatDate(dateValue: string): string {
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+      return escapeHTML(dateValue || "Unknown");
+    }
+
+    return date.toLocaleString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function updateMetrics(records: AnalysisRecord[]) {
+    const totalAnalyses = records.length;
+
+    const totalFindings = records.reduce(
+      (sum, record) => sum + getFindingCount(record),
+      0
+    );
+
+    const criticalFindings = records
+      .filter((record) => getSeverity(record) === "CRITICAL")
+      .reduce((sum, record) => sum + getFindingCount(record), 0);
+
+    const modules = new Set(
+      records.map((record) => record.module)
+    );
+
+    const values: Record<string, string> = {
+      "Total Analyses": totalAnalyses.toString(),
+      "Findings Detected": totalFindings.toString(),
+      "Critical Findings": criticalFindings.toString(),
+      "Analysis Modules": modules.size.toString(),
+    };
+
+    metricElements.forEach((element) => {
+      const label = element.dataset.metric;
+
+      if (label && values[label] !== undefined) {
+        element.textContent = values[label];
+      }
+    });
+  }
+
+  function updateSeverity(records: AnalysisRecord[]) {
+    const severities = {
+      CRITICAL: 0,
+      HIGH: 0,
+      MEDIUM: 0,
+      LOW: 0,
+    };
+
+    records.forEach((record) => {
+      const severity = getSeverity(record);
+
+      if (severity in severities) {
+        severities[severity as keyof typeof severities] +=
+          getFindingCount(record);
+      }
+    });
+
+    const total = Object.values(severities).reduce(
+      (sum, value) => sum + value,
+      0
+    );
+
+    if (severityTotal) {
+      severityTotal.textContent = total.toString();
+    }
+
+    severityElements.forEach((element) => {
+      const severity = element.dataset.severity?.toUpperCase() as
+        keyof typeof severities;
+
+      if (severity in severities) {
+        element.textContent = severities[severity].toString();
+      }
+    });
+
+    if (severityChart) {
+      if (total === 0) {
+        severityChart.style.background = "#292638";
+      } else {
+        const critical = (severities.CRITICAL / total) * 100;
+        const high = critical + (severities.HIGH / total) * 100;
+        const medium = high + (severities.MEDIUM / total) * 100;
+
+        severityChart.style.background = `
+          conic-gradient(
+            #ef5268 0% ${critical}%,
+            #e99b49 ${critical}% ${high}%,
+            #c49aff ${high}% ${medium}%,
+            #529eaa ${medium}% 100%
+          )
+        `;
+      }
+    }
+  }
+
+  function updateRecentAnalyses(records: AnalysisRecord[]) {
+    if (!recentContainer) return;
+
+    const sorted = [...records].sort((a, b) => {
+      return new Date(b.date).getTime() - new Date(a.date).getTime();
+    });
+
+    const recent = sorted.slice(0, 4);
+
+    if (recent.length === 0) {
+      recentContainer.innerHTML = `
+        <tr>
+          <td colspan="6" class="px-5 py-10 text-center">
+            <div class="text-xs text-[#85849a]">
+              No analysis records found.
+            </div>
+            <a
+              href="/analyzer/"
+              class="inline-block mt-3 text-[10px] text-[#c49aff] hover:text-white"
+            >
+              Start your first analysis
+            </a>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    recentContainer.innerHTML = recent.map((record) => {
+      const severity = getSeverity(record);
+
+      const severityClass =
+        severity === "CRITICAL"
+          ? "text-rose-300 bg-rose-950/30 border-rose-900/50"
+          : severity === "HIGH"
+          ? "text-orange-300 bg-orange-950/30 border-orange-900/50"
+          : severity === "MEDIUM"
+          ? "text-purple-300 bg-purple-950/30 border-purple-900/50"
+          : "text-cyan-300 bg-cyan-950/30 border-cyan-900/50";
+
+      return `
+        <tr class="border-b border-[#242331] last:border-0 hover:bg-[#171621] transition-colors">
+          <td class="px-5 py-4 text-xs text-white font-medium">
+            ${escapeHTML(record.title)}
+          </td>
+
+          <td class="px-5 py-4 text-[11px] text-[#aaa5b8]">
+            ${escapeHTML(record.module)}
+          </td>
+
+          <td class="px-5 py-4 text-[10px] text-[#85849a]">
+            ${formatDate(record.date)}
+          </td>
+
+          <td class="px-5 py-4 text-xs text-white">
+            ${getFindingCount(record)}
+          </td>
+
+          <td class="px-5 py-4">
+            <span class="text-[9px] px-2 py-1 rounded border ${severityClass}">
+              ${escapeHTML(record.severity)}
+            </span>
+          </td>
+
+          <td class="px-5 py-4">
+            <span class="inline-flex items-center gap-1.5 text-[10px] text-emerald-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Completed
+            </span>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function updateDashboard() {
+    const records = getRecords();
+
+    updateMetrics(records);
+    updateSeverity(records);
+    updateRecentAnalyses(records);
+  }
+
+  updateDashboard();
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEY) {
+      updateDashboard();
+    }
+  });
+</script>

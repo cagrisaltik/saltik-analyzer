@@ -1,0 +1,77 @@
+
+---
+import {
+  Search,
+  Bell,
+  ChevronRight,
+  Command,
+} from "lucide-astro";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Dashboard" } = Astro.props;
+---
+
+<header class="h-[76px] border-b border-[#282638] bg-[#0c0d14]/95 backdrop-blur-md flex items-center justify-between px-5 lg:px-8 sticky top-0 z-40">
+  <div class="flex items-center gap-3 min-w-0">
+    <div class="lg:hidden text-[#c49aff] font-bold text-lg">
+      S<span class="text-white">.</span>
+    </div>
+
+    <div>
+      <div class="flex items-center gap-2 text-[10px] tracking-[1.5px] text-[#77758b]">
+        <span>WORKSPACE</span>
+        <ChevronRight size={12} />
+        <span class="text-[#c49aff]">{title.toUpperCase()}</span>
+      </div>
+
+      <h1 class="text-white text-base font-semibold mt-1">
+        {title}
+      </h1>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3 lg:gap-5">
+    <div class="hidden md:flex items-center gap-2 w-[230px] border border-[#302d40] bg-[#12121b] rounded-lg px-3 py-2 focus-within:border-[#8954c7] transition-colors">
+      <Search size={15} class="text-[#77758b]" />
+
+      <input
+        type="search"
+        placeholder="Search anything..."
+        class="w-full bg-transparent outline-none text-[11px] text-white placeholder:text-[#77758b]"
+      />
+
+      <span class="text-[9px] text-[#77758b] border border-[#353144] rounded px-1.5 py-0.5 flex items-center gap-1">
+        <Command size={10} /> K
+      </span>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Notifications"
+      class="relative w-9 h-9 flex items-center justify-center rounded-lg border border-[#302d40] text-[#9290a3] hover:text-white hover:bg-[#191824] transition-colors"
+    >
+      <Bell size={17} />
+      <span class="absolute top-2 right-2 w-1.5 h-1.5 bg-[#b78bea] rounded-full"></span>
+    </button>
+
+    <div class="h-8 w-px bg-[#302d40]"></div>
+
+    <button type="button" class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#8954c7] to-[#39234f] border border-[#a77bd3] flex items-center justify-center text-white text-xs font-semibold">
+        SA
+      </div>
+
+      <div class="hidden sm:block text-left">
+        <div class="text-[11px] text-white font-medium">
+          Security Analyst
+        </div>
+        <div class="text-[10px] text-[#77758b]">
+          Local Workspace
+        </div>
+      </div>
+    </button>
+  </div>
+</header>

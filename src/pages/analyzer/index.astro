@@ -1,0 +1,691 @@
+
+---
+import AppLayout from "../../layouts/AppLayout.astro";
+import {
+  FileText,
+  ShieldCheck,
+  Crosshair,
+  Bug,
+  Code2,
+  Upload,
+  Play,
+  Trash2,
+  Clock3,
+  AlertTriangle,
+  CheckCircle2,
+  Terminal,
+  Sparkles,
+} from "lucide-astro";
+
+const modules = [
+  { id: "log", name: "Log Analysis", description: "System & application logs", icon: FileText },
+  { id: "yara", name: "YARA Rule", description: "Malware detection rules", icon: ShieldCheck },
+  { id: "sigma", name: "Sigma Rule", description: "Detection rule inspection", icon: ShieldCheck },
+  { id: "ioc", name: "IOC Analysis", description: "IP, domain & file hashes", icon: Crosshair },
+  { id: "cve", name: "CVE Analysis", description: "Vulnerability intelligence", icon: Bug },
+  { id: "script", name: "Script Analysis", description: "Code & script inspection", icon: Code2 },
+];
+---
+
+<AppLayout title="Analysis Workbench">
+  <div class="max-w-[1600px] mx-auto space-y-6">
+
+    <!-- Heading -->
+    <section>
+      <div class="flex items-center gap-2 mb-2">
+        <span class="w-2 h-2 rounded-full bg-[#b78bea]"></span>
+        <span class="text-[10px] tracking-[2px] text-[#b78bea] uppercase">
+          Investigation Workspace
+        </span>
+      </div>
+
+      <h2 class="text-2xl font-semibold text-white">
+        Analysis Workbench
+      </h2>
+
+      <p class="text-xs text-[#85849a] mt-2">
+        Submit security artifacts and investigate findings in one unified workspace.
+      </p>
+    </section>
+
+    <!-- Module selector -->
+    <section class="bg-[#11121b] border border-[#282638] rounded-xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-sm font-semibold text-white">Select Analysis Type</h3>
+          <p class="text-[10px] text-[#85849a] mt-1">
+            Choose the artifact you want to investigate.
+          </p>
+        </div>
+        <span class="text-[9px] text-[#85849a] border border-[#353044] rounded px-2 py-1">
+          06 MODULES
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        {modules.map((module, index) => {
+          const Icon = module.icon;
+
+          return (
+            <button
+              type="button"
+              data-module={module.id}
+              class:list={[
+                "module-option text-left p-3 rounded-lg border transition-all duration-200",
+                index === 0
+                  ? "border-[#8954c7] bg-[#241b32]"
+                  : "border-[#302d40] bg-[#0e0f17] hover:border-[#76509d]",
+              ]}
+            >
+              <div class="w-9 h-9 rounded-lg bg-[#292036] flex items-center justify-center text-[#c49aff] mb-3">
+                <Icon size={18} />
+              </div>
+
+              <div class="text-[11px] font-semibold text-white">
+                {module.name}
+              </div>
+
+              <div class="text-[9px] text-[#85849a] mt-1 leading-relaxed">
+                {module.description}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- Analysis area -->
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+
+      <!-- Input panel -->
+      <div class="xl:col-span-2 bg-[#11121b] border border-[#282638] rounded-xl overflow-hidden">
+
+        <div class="p-5 border-b border-[#282638] flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-semibold text-white">
+              Artifact Input
+            </h3>
+            <p class="text-[10px] text-[#85849a] mt-1">
+              Provide your security data for analysis.
+            </p>
+          </div>
+
+          <span class="text-[9px] text-[#c49aff] bg-[#261d34] border border-[#49345f] px-2 py-1 rounded">
+            INPUT SOURCE
+          </span>
+        </div>
+
+        <div class="p-5 space-y-4">
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <label for="analysis-type" class="block text-[11px] text-[#aaa5b8] mb-2">
+                Analysis module
+              </label>
+
+              <select
+                id="analysis-type"
+                class="w-full sm:w-[220px] bg-[#0c0d14] border border-[#353044] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#8954c7]"
+              >
+                {modules.map((module) => (
+                  <option value={module.id}>{module.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="text-[10px] text-[#77758b]">
+              Demo mode · Mock analysis
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="analysis-input" class="text-[11px] text-[#aaa5b8]">
+                Input data
+              </label>
+
+              <span id="character-count" class="text-[10px] text-[#77758b]">
+                0 characters
+              </span>
+            </div>
+
+            <textarea
+              id="analysis-input"
+              rows="12"
+              spellcheck="false"
+              placeholder="Paste your security artifact here..."
+              class="w-full bg-[#090a10] border border-[#353044] rounded-lg p-4 text-[11px] text-[#d8d3e2] font-mono leading-relaxed resize-y outline-none focus:border-[#8954c7]"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label
+                for="artifact-file"
+                class="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#353044] text-[10px] text-[#aaa5b8] hover:border-[#8954c7] hover:text-white cursor-pointer transition-colors"
+              >
+                <Upload size={14} />
+                Upload File
+              </label>
+
+              <input
+                id="artifact-file"
+                type="file"
+                accept=".txt,.log,.json,.yar,.yara,.yml,.yaml,.ps1,.sh,.csv"
+                class="hidden"
+              />
+
+              <span id="file-name" class="text-[10px] text-[#77758b]">
+                No file selected
+              </span>
+            </div>
+
+            <button
+              id="clear-input"
+              type="button"
+              class="flex items-center gap-2 text-[10px] text-[#85849a] hover:text-rose-300 transition-colors"
+            >
+              <Trash2 size={13} />
+              Clear input
+            </button>
+          </div>
+
+          <div class="border-t border-[#282638] pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              id="load-sample"
+              type="button"
+              class="flex items-center gap-2 text-[10px] text-[#c49aff] hover:text-white transition-colors"
+            >
+              <Sparkles size={14} />
+              Load sample data
+            </button>
+
+            <button
+              id="run-analysis"
+              type="button"
+              class="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#8954c7] hover:bg-[#9a65d9] text-white text-xs font-semibold transition-colors"
+            >
+              <Play size={14} />
+              Run Demo Analysis
+            </button>
+          </div>
+
+          <p class="text-[9px] text-[#686679]">
+            Demo environment only. Files and input are processed locally in your browser.
+          </p>
+        </div>
+      </div>
+
+      <!-- Context panel -->
+      <div class="space-y-4">
+
+        <div class="bg-[#11121b] border border-[#282638] rounded-xl p-5">
+          <h3 class="text-sm font-semibold text-white">
+            Analysis Context
+          </h3>
+
+          <p class="text-[10px] text-[#85849a] mt-1 mb-5">
+            Current investigation settings.
+          </p>
+
+          <div class="space-y-4">
+            <div>
+              <div class="text-[10px] text-[#77758b] mb-1">
+                MODULE
+              </div>
+              <div id="context-module" class="text-xs text-white">
+                Log Analysis
+              </div>
+            </div>
+
+            <div class="border-t border-[#282638] pt-3">
+              <div class="text-[10px] text-[#77758b] mb-1">
+                INPUT SOURCE
+              </div>
+              <div id="context-source" class="text-xs text-white">
+                Manual Input
+              </div>
+            </div>
+
+            <div class="border-t border-[#282638] pt-3">
+              <div class="text-[10px] text-[#77758b] mb-1">
+                ANALYSIS ENGINE
+              </div>
+              <div class="text-xs text-[#c49aff]">
+                Mock Engine v0.1
+              </div>
+            </div>
+
+            <div class="border-t border-[#282638] pt-3">
+              <div class="text-[10px] text-[#77758b] mb-1">
+                EXECUTION STATUS
+              </div>
+              <div class="flex items-center gap-2 text-xs text-emerald-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Ready
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#15121d] border border-[#49345f] rounded-xl p-5">
+          <div class="flex items-center gap-2 text-[#c49aff] mb-3">
+            <Terminal size={16} />
+            <span class="text-xs font-semibold">Workbench Notice</span>
+          </div>
+
+          <p class="text-[10px] leading-relaxed text-[#aaa5b8]">
+            This is a frontend prototype. Analysis results are simulated and do not represent real security assessments.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results-panel" class="bg-[#11121b] border border-[#282638] rounded-xl overflow-hidden">
+
+      <div class="p-5 border-b border-[#282638] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-white">
+            Analysis Results
+          </h3>
+          <p class="text-[10px] text-[#85849a] mt-1">
+            Findings and investigation output
+          </p>
+        </div>
+
+        <span id="result-status" class="text-[9px] px-2 py-1 rounded border border-[#353044] text-[#85849a]">
+          WAITING FOR INPUT
+        </span>
+      </div>
+
+      <div id="result-content" class="p-6">
+        <div class="min-h-[170px] flex flex-col items-center justify-center text-center">
+          <div class="w-12 h-12 rounded-xl bg-[#211a2d] flex items-center justify-center text-[#c49aff] mb-4">
+            <Terminal size={22} />
+          </div>
+
+          <h4 class="text-xs text-white font-medium">
+            No analysis performed yet
+          </h4>
+
+          <p class="text-[10px] text-[#77758b] mt-2 max-w-[300px] leading-relaxed">
+            Select an analysis module, provide your artifact and run the demo analysis to see example findings.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#282638] pt-4 flex justify-between text-[9px] text-[#686679]">
+      <span>SALTIK ANALYZER · WORKBENCH</span>
+      <span>MOCK ENVIRONMENT · v0.1.0</span>
+    </footer>
+
+  </div>
+</AppLayout>
+
+<script>
+  const input = document.querySelector<HTMLTextAreaElement>("#analysis-input");
+  const typeSelect = document.querySelector<HTMLSelectElement>("#analysis-type");
+  const count = document.querySelector<HTMLElement>("#character-count");
+  const fileInput = document.querySelector<HTMLInputElement>("#artifact-file");
+  const fileName = document.querySelector<HTMLElement>("#file-name");
+  const runButton = document.querySelector<HTMLButtonElement>("#run-analysis");
+  const sampleButton = document.querySelector<HTMLButtonElement>("#load-sample");
+  const clearButton = document.querySelector<HTMLButtonElement>("#clear-input");
+  const resultContent = document.querySelector<HTMLElement>("#result-content");
+  const resultStatus = document.querySelector<HTMLElement>("#result-status");
+  const contextModule = document.querySelector<HTMLElement>("#context-module");
+  const contextSource = document.querySelector<HTMLElement>("#context-source");
+
+  const samples: Record<string, string> = {
+    log: `192.168.1.15 - - [14/Nov/2026:20:42:10 +0300] "GET /admin HTTP/1.1" 200 4521
+192.168.1.15 - - [14/Nov/2026:20:42:12 +0300] "POST /login HTTP/1.1" 401 231
+192.168.1.15 - - [14/Nov/2026:20:42:14 +0300] "POST /login HTTP/1.1" 401 231
+192.168.1.15 - - [14/Nov/2026:20:42:16 +0300] "POST /login HTTP/1.1" 401 231
+10.0.0.25 - - [14/Nov/2026:20:43:01 +0300] "GET /etc/passwd HTTP/1.1" 404 120`,
+
+    yara: `rule Suspicious_PowerShell_Execution {
+    meta:
+        description = "Detects suspicious PowerShell execution"
+        author = "Saltik Analyzer Demo"
+        severity = "high"
+
+    strings:
+        $s1 = "DownloadString"
+        $s2 = "FromBase64String"
+        $s3 = "Invoke-Expression"
+
+    condition:
+        2 of them
+}`,
+
+    sigma: `title: Suspicious PowerShell Download
+id: demo-1234-5678
+status: experimental
+description: Detects suspicious download activity
+
+logsource:
+    product: windows
+    category: process_creation
+
+detection:
+    selection:
+        Image|endswith: '\\powershell.exe'
+        CommandLine|contains:
+            - 'DownloadString'
+            - 'Invoke-WebRequest'
+    condition: selection
+
+level: high`,
+
+    ioc: `8.8.8.8
+example-malicious.test
+44d88612fea8a8f36de82e1278abb02f
+203.0.113.25`,
+
+    cve: `CVE-2026-109618`,
+
+    script: `import subprocess
+import base64
+
+payload = "example"
+encoded = base64.b64encode(payload.encode())
+
+subprocess.run(
+    ["powershell", "-EncodedCommand", encoded.decode()],
+    shell=True
+)`,
+  };
+
+  const findings: Record<string, {
+    title: string;
+    severity: string;
+    description: string;
+    count: number;
+    technique: string;
+    recommendation: string;
+  }> = {
+    log: {
+      title: "Suspicious Authentication Activity",
+      severity: "HIGH",
+      description: "Multiple failed login attempts were identified from a single source IP, followed by a request to a sensitive system path.",
+      count: 3,
+      technique: "T1110 · Brute Force",
+      recommendation: "Review authentication logs, correlate source IP activity and verify whether the account was accessed successfully.",
+    },
+    yara: {
+      title: "Suspicious String Combination",
+      severity: "HIGH",
+      description: "The rule contains multiple strings commonly associated with dynamic PowerShell execution and payload retrieval.",
+      count: 2,
+      technique: "T1059.001 · PowerShell",
+      recommendation: "Review string specificity, false-positive potential and the condition logic before deploying this rule.",
+    },
+    sigma: {
+      title: "Process Creation Detection Rule",
+      severity: "HIGH",
+      description: "The rule detects PowerShell process creation combined with potentially suspicious download-related command-line arguments.",
+      count: 1,
+      technique: "T1059.001 · PowerShell",
+      recommendation: "Validate field mappings and backend compatibility. Consider adding process ancestry and network telemetry.",
+    },
+    ioc: {
+      title: "Indicator Classification",
+      severity: "MEDIUM",
+      description: "Four indicators were supplied. The demo recognizes IPv4, domain and MD5-like hash formats. No reputation lookup was performed.",
+      count: 4,
+      technique: "IOC · Indicator Analysis",
+      recommendation: "Validate indicators against trusted threat intelligence sources before taking action.",
+    },
+    cve: {
+      title: "Vulnerability Record Identified",
+      severity: "CRITICAL",
+      description: "A CVE identifier was recognized. This prototype does not retrieve or verify the actual vulnerability record.",
+      count: 1,
+      technique: "CVE · Vulnerability Intelligence",
+      recommendation: "Verify affected products, versions, CVSS vector and vendor remediation guidance using authoritative sources.",
+    },
+    script: {
+      title: "Suspicious Execution Pattern",
+      severity: "HIGH",
+      description: "The sample contains encoded data and a process execution pattern that deserves further review.",
+      count: 2,
+      technique: "T1059 · Command and Scripting Interpreter",
+      recommendation: "Inspect decoded content in an isolated environment and review process execution behavior.",
+    },
+  };
+  const HISTORY_KEY = "saltik-analyzer-history";
+
+  const moduleNames: Record<string, string> = {
+    log: "Log Analyzer",
+    yara: "Rule Analyzer",
+    sigma: "Rule Analyzer",
+    ioc: "IOC Analyzer",
+    cve: "CVE Analyzer",
+    script: "Script Analyzer",
+  };
+
+  function saveAnalysisToHistory(
+    moduleId: string,
+    result: {
+      title: string;
+      severity: string;
+      description: string;
+      count: number;
+      technique: string;
+      recommendation: string;
+    },
+    inputValue: string
+  ) {
+    try {
+      const stored = localStorage.getItem(HISTORY_KEY);
+      const records = stored ? JSON.parse(stored) : [];
+
+      if (!Array.isArray(records)) return;
+
+      const now = new Date();
+
+      const record = {
+        id: `ANL-${now.getFullYear()}-${Date.now()}`,
+        title: result.title,
+        module: moduleNames[moduleId] ?? moduleId,
+        severity: result.severity,
+        findings: result.count,
+        date: now.toISOString(),
+        duration: "Demo",
+        description: result.description,
+        evidence: [
+          result.technique,
+          result.recommendation,
+          `Input preview: ${inputValue.slice(0, 500)}`,
+        ],
+      };
+
+      records.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
+    } catch (error) {
+      console.error("History kayıt hatası:", error);
+    }
+  }
+
+  function updateContext() {
+    if (!typeSelect || !contextModule) return;
+
+    contextModule.textContent =
+      typeSelect.selectedOptions[0]?.textContent ?? "Unknown";
+
+    const placeholders: Record<string, string> = {
+      log: "Paste system, application or security logs here...",
+      yara: "Paste your YARA rule here...",
+      sigma: "Paste your Sigma YAML rule here...",
+      ioc: "Enter IP addresses, domains or hashes...",
+      cve: "Enter a CVE identifier, e.g. CVE-2026-109618...",
+      script: "Paste your script or code here...",
+    };
+
+    if (input) input.placeholder = placeholders[typeSelect.value] ?? "";
+  }
+
+  function updateCount() {
+    if (!input || !count) return;
+    count.textContent = `${input.value.length.toLocaleString()} characters`;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-module]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const module = button.dataset.module;
+      if (!module || !typeSelect) return;
+
+      typeSelect.value = module;
+
+      document.querySelectorAll("[data-module]").forEach((item) => {
+        item.classList.remove("border-[#8954c7]", "bg-[#241b32]");
+        item.classList.add("border-[#302d40]", "bg-[#0e0f17]");
+      });
+
+      button.classList.add("border-[#8954c7]", "bg-[#241b32]");
+      button.classList.remove("border-[#302d40]", "bg-[#0e0f17]");
+
+      updateContext();
+    });
+  });
+
+  typeSelect?.addEventListener("change", () => {
+    updateContext();
+
+    document.querySelectorAll("[data-module]").forEach((button) => {
+      const active = (button as HTMLButtonElement).dataset.module === typeSelect.value;
+      button.classList.toggle("border-[#8954c7]", active);
+      button.classList.toggle("bg-[#241b32]", active);
+      button.classList.toggle("border-[#302d40]", !active);
+      button.classList.toggle("bg-[#0e0f17]", !active);
+    });
+  });
+
+  input?.addEventListener("input", updateCount);
+
+  sampleButton?.addEventListener("click", () => {
+    if (!input || !typeSelect) return;
+
+    input.value = samples[typeSelect.value] ?? "";
+    if (fileName) fileName.textContent = "Sample data loaded";
+    if (contextSource) contextSource.textContent = "Built-in Sample";
+    updateCount();
+  });
+
+  clearButton?.addEventListener("click", () => {
+    if (input) input.value = "";
+    if (fileInput) fileInput.value = "";
+    if (fileName) fileName.textContent = "No file selected";
+    if (contextSource) contextSource.textContent = "Manual Input";
+    updateCount();
+  });
+
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file || !input) return;
+
+    try {
+      input.value = await file.text();
+
+      if (fileName) fileName.textContent = file.name;
+      if (contextSource) contextSource.textContent = "Uploaded File";
+
+      updateCount();
+    } catch {
+      if (fileName) fileName.textContent = "Unable to read file";
+    }
+  });
+
+  runButton?.addEventListener("click", () => {
+    if (!input || !typeSelect || !resultContent || !resultStatus) return;
+
+    const value = input.value.trim();
+
+    if (!value) {
+      resultStatus.textContent = "INPUT REQUIRED";
+      resultStatus.className =
+        "text-[9px] px-2 py-1 rounded border border-rose-900/60 text-rose-300";
+
+      resultContent.innerHTML = `
+        <div class="p-5 text-center text-rose-300 text-xs">
+          Please provide an artifact before running the analysis.
+        </div>
+      `;
+      return;
+    }
+
+    const result = findings[typeSelect.value];
+    if (!result) return;
+
+saveAnalysisToHistory(typeSelect.value, result, value);
+
+    resultStatus.textContent = "ANALYSIS COMPLETED";
+    resultStatus.className =
+      "text-[9px] px-2 py-1 rounded border border-emerald-900/60 text-emerald-300";
+
+    resultContent.innerHTML = `
+      <div class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-[9px] tracking-[2px] text-[#a77bd3] mb-2">
+              DEMO FINDING
+            </div>
+            <h4 class="text-base font-semibold text-white">${result.title}</h4>
+          </div>
+          <span class="text-[10px] px-3 py-1.5 rounded border border-rose-900/50 bg-rose-950/30 text-rose-300">
+            ${result.severity}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="bg-[#0c0d14] border border-[#282638] rounded-lg p-3">
+            <div class="text-[9px] text-[#77758b]">FINDINGS</div>
+            <div class="text-xl text-white font-semibold mt-2">${result.count}</div>
+          </div>
+          <div class="bg-[#0c0d14] border border-[#282638] rounded-lg p-3">
+            <div class="text-[9px] text-[#77758b]">ENGINE</div>
+            <div class="text-sm text-[#c49aff] font-medium mt-2">Mock v0.1</div>
+          </div>
+          <div class="bg-[#0c0d14] border border-[#282638] rounded-lg p-3 col-span-2 sm:col-span-1">
+            <div class="text-[9px] text-[#77758b]">STATUS</div>
+            <div class="text-sm text-emerald-400 font-medium mt-2">Completed</div>
+          </div>
+        </div>
+
+        <div class="border-l-2 border-[#8954c7] bg-[#171420] rounded-r-lg p-4">
+          <div class="text-[10px] text-[#c49aff] font-semibold mb-2">
+            FINDING DESCRIPTION
+          </div>
+          <p class="text-xs leading-relaxed text-[#c3bdcf]">${result.description}</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-[#0c0d14] border border-[#282638] rounded-lg p-4">
+            <div class="text-[10px] text-[#85849a] mb-2">RELATED TECHNIQUE</div>
+            <div class="text-xs text-[#c49aff] font-medium">${result.technique}</div>
+          </div>
+          <div class="bg-[#0c0d14] border border-[#282638] rounded-lg p-4">
+            <div class="text-[10px] text-[#85849a] mb-2">RECOMMENDATION</div>
+            <p class="text-[11px] leading-relaxed text-[#c3bdcf]">${result.recommendation}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-[10px] text-amber-300 border-t border-[#282638] pt-4">
+          <span>⚠</span>
+          Simulated result. No real threat intelligence or detection engine was executed.
+        </div>
+      </div>
+    `;
+
+    document.querySelector("#results-panel")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  });
+
+  updateContext();
+</script>
